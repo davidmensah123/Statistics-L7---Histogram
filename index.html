@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GCSE Maths: Histograms &amp; Frequency Density</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter & Kalam -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+        }
+        .handwritten {
+            font-family: 'Kalam', cursive;
+        }
+        /* Grey school graph paper grid background */
+        .grid-bg {
+            background-color: #f1f5f9;
+            background-image: 
+                linear-gradient(to right, rgba(148, 163, 184, 0.25) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(148, 163, 184, 0.25) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        canvas, svg {
+            touch-action: none;
+        }
+    </style>
+</head>
+<body class="grid-bg min-h-screen text-slate-800 flex flex-col pb-12">
+
+    <!-- HEADER BAR -->
+    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b-4 border-cyan-600 shadow-md px-6 py-4">
+        <div class="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
+                    <i class="fa-solid fa-chart-column text-cyan-600"></i> GCSE Maths: Histograms &amp; Frequency Density
+                </h1>
+                <p class="text-xs text-slate-500 font-semibold mt-0.5">Continuous Grouped Data, Unequal Class Widths, Frequency Density Formula &amp; Area-Frequency Proportions</p>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                <!-- Dynamic Progress Tracker -->
+                <div class="flex items-center gap-3 bg-slate-50 border-2 border-slate-200 rounded-xl p-2.5 shadow-inner">
+                    <div class="text-right">
+                        <p class="text-[9px] text-slate-500 font-bold uppercase tracking-wider">Tasks Completed</p>
+                        <p class="text-xs font-extrabold text-cyan-800" id="progress-score">0 / 16 Completed</p>
+                    </div>
+                    <div class="w-20 md:w-28 bg-slate-200 h-3 rounded-full overflow-hidden relative border border-slate-300">
+                        <div id="progress-bar-fill" class="bg-cyan-600 h-full w-0 transition-all duration-700"></div>
+                    </div>
+                    <div class="pl-2 border-l-2 border-slate-300 text-center">
+                        <p class="text-[9px] text-slate-500 font-bold uppercase tracking-wider">Stars</p>
+                        <p class="text-sm font-black text-amber-500 flex items-center justify-center gap-1">
+                            <i class="fa-solid fa-star animate-bounce"></i> 
+                            <span id="stars-count" class="text-slate-900">0</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Notification Toast Popup -->
+    <div id="notification-toast" class="fixed top-24 right-4 z-50 max-w-sm w-full bg-slate-900 text-white p-4 rounded-xl shadow-2xl border-2 border-cyan-500 transform translate-x-full opacity-0 transition-all duration-300 pointer-events-none flex items-start gap-3">
+        <div class="p-1.5 rounded-full bg-cyan-600 text-white shrink-0" id="toast-icon">
+            <i class="fa-solid fa-circle-info"></i>
+        </div>
+        <div>
+            <h4 class="font-bold text-sm" id="toast-title">Notice</h4>
+            <p class="text-xs text-slate-300 mt-0.5" id="toast-message">Feedback statement.</p>
+        </div>
+    </div>
+
+    <!-- MAIN CONTAINER -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 md:px-8 mt-8 space-y-8">
+
+        <!-- LEARNING OBJECTIVES CARD -->
+        <section class="bg-white rounded-2xl border-2 border-cyan-200 shadow-md p-6 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-3 h-full bg-cyan-600"></div>
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 rounded-xl bg-cyan-100 flex items-center justify-center text-cyan-700 text-xl font-black">
+                    <i class="fa-solid fa-bullseye"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">Learning Objectives</h2>
+                    <p class="text-xs text-slate-500">By the end of this interactive lesson, you will be able to:</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex items-start gap-3 hover:border-cyan-400 transition-all">
+                    <div class="w-7 h-7 rounded-lg bg-cyan-600 text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5">1</div>
+                    <div>
+                        <h3 class="font-bold text-xs text-slate-900 mb-1">Frequency Density Formula</h3>
+                        <p class="text-[11px] text-slate-600 leading-relaxed">Calculate Frequency Density (FD = Frequency ÷ Class Width) for continuous grouped data with unequal interval widths.</p>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex items-start gap-3 hover:border-amber-400 transition-all">
+                    <div class="w-7 h-7 rounded-lg bg-amber-500 text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5">2</div>
+                    <div>
+                        <h3 class="font-bold text-xs text-slate-900 mb-1">Drawing &amp; Completing Histograms</h3>
+                        <p class="text-[11px] text-slate-600 leading-relaxed">Determine unknown vertical FD scales from complete bar-table pairs and accurately construct histogram bars on scaled graph paper.</p>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex items-start gap-3 hover:border-indigo-400 transition-all">
+                    <div class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5">3</div>
+                    <div>
+                        <h3 class="font-bold text-xs text-slate-900 mb-1">Area Proportions &amp; Interval Estimation</h3>
+                        <p class="text-[11px] text-slate-600 leading-relaxed">Understand that Area = Frequency and estimate frequencies in partial intervals or calculate proportions of total sample populations.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 0: INTERACTIVE HISTOGRAM SIMULATOR & FREQUENCY DENSITY CALCULATOR -->
+        <section class="bg-white rounded-2xl border-2 border-slate-200 shadow-xl p-6 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-3 h-full bg-cyan-600"></div>
+            
+            <div class="flex items-center justify-between mb-6 flex-wrap gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-cyan-100 flex items-center justify-center text-cyan-800 text-xl font-black">0</div>
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">Interactive Histogram &amp; Frequency Density Simulator</h2>
+                        <p class="text-sm text-slate-500">Edit class frequencies and widths live to render custom histograms, calculate Frequency Densities (FD = Frequency ÷ Class Width), and compute bar areas!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Simulator Workspace -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- Left: Scaled Visualizer Canvas & Presets -->
+                <div class="lg:col-span-8 space-y-4">
+                    
+                    <!-- Preset Selection Bar -->
+                    <div class="flex items-center justify-between bg-slate-900 text-white p-3 rounded-xl border border-slate-800 flex-wrap gap-2">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-xs font-bold text-cyan-300"><i class="fa-solid fa-sliders text-amber-400 mr-1"></i> Presets:</span>
+                            <button onclick="loadHistoSimPreset('sunflowers')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 rounded-lg text-[11px] font-bold transition-all">
+                                Sunflower Heights (N=88)
+                            </button>
+                            <button onclick="loadHistoSimPreset('cinema')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 rounded-lg text-[11px] font-bold transition-all">
+                                Cinema Audience Ages (N=149)
+                            </button>
+                            <button onclick="loadHistoSimPreset('trains')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 rounded-lg text-[11px] font-bold transition-all">
+                                Train Delays (N=54)
+                            </button>
+                            <button onclick="loadHistoSimPreset('cars')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 rounded-lg text-[11px] font-bold transition-all">
+                                Car Speeds (N=100)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- SVG Visualizer Canvas Container -->
+                    <div class="bg-slate-950 p-4 rounded-2xl border-2 border-cyan-500/40 shadow-xl min-h-[420px] relative flex flex-col justify-between overflow-x-auto" id="histo-sim-canvas-container">
+                        <div id="histo-sim-visual-content" class="w-full flex items-center justify-center min-h-[380px]">
+                            <!-- Dynamically rendered Histogram SVG -->
+                        </div>
+
+                        <!-- Live Summary Readouts Footer Bar -->
+                        <div class="flex items-center justify-between gap-3 bg-slate-900/90 border border-slate-700 p-3 rounded-xl text-xs text-slate-200 shadow backdrop-blur-md mt-3 flex-wrap">
+                            <div class="flex items-center gap-4 flex-wrap font-mono text-[11px]">
+                                <span>Total Sample N (Total Area): <strong class="text-cyan-400" id="histo-readout-n">88</strong></span>
+                                <span>Max FD: <strong class="text-amber-400" id="histo-readout-maxfd">2.0</strong></span>
+                                <span>Class Count: <strong class="text-indigo-400" id="histo-readout-classes">4</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Editable Grouped Data Entry Table Panel -->
+                <div class="lg:col-span-4 bg-slate-900 text-white p-5 rounded-2xl border-2 border-cyan-500/40 shadow-xl space-y-4">
+                    <div class="border-b border-slate-800 pb-3 flex items-center justify-between">
+                        <span class="text-xs font-bold text-amber-400 uppercase tracking-wider">Live Frequency Density Table</span>
+                        <span class="text-[10px] font-mono text-cyan-300 bg-cyan-950 px-2 py-0.5 rounded border border-cyan-500/30">Auto FD Calculation</span>
+                    </div>
+
+                    <div class="space-y-2.5 overflow-y-auto max-h-[280px] pr-1" id="histo-dataset-table-container">
+                        <!-- Dynamic Input rows -->
+                    </div>
+
+                    <!-- Live Partial Interval Estimator Tool -->
+                    <div class="p-3 bg-slate-950 rounded-xl border border-slate-800 space-y-2">
+                        <span class="text-xs font-bold text-amber-300 uppercase tracking-wider flex items-center gap-1">
+                            <i class="fa-solid fa-calculator text-amber-400"></i> Estimate Frequency in Range
+                        </span>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="number" step="1" id="histo-lookup-min" placeholder="From x..." class="px-2 py-1 rounded bg-slate-800 border border-slate-700 text-white text-xs font-mono font-bold">
+                            <input type="number" step="1" id="histo-lookup-max" placeholder="To x..." class="px-2 py-1 rounded bg-slate-800 border border-slate-700 text-white text-xs font-mono font-bold">
+                        </div>
+                        <button onclick="calculateHistoIntervalEstimate()" class="w-full py-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold rounded text-xs">Estimate Frequency (Bar Area)</button>
+                        <p id="histo-lookup-res" class="text-xs font-mono font-bold text-cyan-300 hidden"></p>
+                    </div>
+
+                    <div class="p-3 bg-cyan-950/70 border border-cyan-500/30 rounded-xl text-cyan-200 text-[11px] leading-relaxed">
+                        <i class="fa-solid fa-lightbulb text-amber-400 mr-1"></i> <strong>GCSE Concept:</strong> In a histogram, the height of each bar represents <strong>Frequency Density</strong>, and the <strong>Area</strong> of each bar (Width × Height) equals the class frequency!
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SECTION 0B: INTERACTIVE HISTOGRAM DRAWING & SCALE WORKSHOP -->
+        <section class="bg-white rounded-2xl border-2 border-amber-300 shadow-xl p-6 relative overflow-hidden" id="draw-histo-section">
+            <div class="absolute top-0 left-0 w-3 h-full bg-amber-500"></div>
+            
+            <div class="flex items-center justify-between mb-6 flex-wrap gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center text-amber-800 text-xl font-black">
+                        <i class="fa-solid fa-pen-ruler"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">Interactive Histogram Drawing Workshop</h2>
+                        <p class="text-sm text-slate-500">Determine the unknown Frequency Density scale and adjust slider controls to construct missing histogram bars on scaled graph paper!</p>
+                    </div>
+                </div>
+
+                <!-- Task Selector Buttons -->
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-xs font-bold text-slate-600 uppercase tracking-wider mr-1">Select Task:</span>
+                    <button onclick="switchDrawHistoTask(0)" id="draw-histo-btn-0" class="px-3 py-1.5 bg-amber-500 text-slate-950 font-extrabold rounded-lg text-xs shadow transition-all">
+                        Task 1: Travel Times (mins)
+                    </button>
+                    <button onclick="switchDrawHistoTask(1)" id="draw-histo-btn-1" class="px-3 py-1.5 bg-slate-200 text-slate-700 hover:bg-slate-300 font-bold rounded-lg text-xs transition-all">
+                        Task 2: Gym Participant Weights (kg)
+                    </button>
+                    <button onclick="switchDrawHistoTask(2)" id="draw-histo-btn-2" class="px-3 py-1.5 bg-slate-200 text-slate-700 hover:bg-slate-300 font-bold rounded-lg text-xs transition-all">
+                        Task 3: Call Lengths (mins)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Workshop Workspace -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- Left: Interactive Scaled Graph Canvas & Controls -->
+                <div class="lg:col-span-8 space-y-4">
+                    
+                    <!-- Task Prompt Banner -->
+                    <div class="bg-slate-900 text-white p-4 rounded-xl border border-slate-800 space-y-1">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-amber-400 uppercase tracking-wider" id="draw-histo-title">Task 1: School Travel Times</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold border border-amber-500/30">Max 3 Marks</span>
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed" id="draw-histo-desc">
+                            The incomplete table and histogram show travel times for students. Find the Frequency Density scale using the complete row, then set the heights for the missing bars!
+                        </p>
+                    </div>
+
+                    <!-- SVG Scaled Drawing Canvas -->
+                    <div class="bg-slate-950 p-4 rounded-2xl border-2 border-amber-500/40 shadow-xl min-h-[340px] relative flex flex-col justify-between overflow-x-auto">
+                        <div id="draw-histo-canvas-container" class="w-full flex items-center justify-center min-h-[280px]">
+                            <!-- Dynamically rendered drawing SVG with scaled grid -->
+                        </div>
+
+                        <!-- Interactive Sliders Bar -->
+                        <div class="mt-4 pt-3 border-t border-slate-800 space-y-3" id="draw-histo-sliders-container">
+                            <!-- Dynamic Sliders for missing bars -->
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex items-center justify-between gap-3">
+                        <button onclick="resetDrawHistoBars()" class="px-4 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs rounded-xl transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-rotate-left"></i> Reset Heights
+                        </button>
+                        <button onclick="markDrawHistoTask()" class="px-6 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs rounded-xl shadow-lg hover:shadow-amber-500/30 transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-square-check"></i> Submit &amp; Mark Histogram
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right: Automated GCSE Mark Scheme Box -->
+                <div class="lg:col-span-4 bg-slate-900 text-white p-5 rounded-2xl border-2 border-amber-500/40 shadow-xl space-y-4">
+                    <div class="border-b border-slate-800 pb-3 flex items-center justify-between">
+                        <span class="text-xs font-bold text-amber-400 uppercase tracking-wider">Automated GCSE Mark Scheme</span>
+                        <i class="fa-solid fa-clipboard-check text-amber-400 text-lg"></i>
+                    </div>
+
+                    <div id="draw-histo-marking-summary" class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-center space-y-2">
+                        <p class="text-xs text-slate-400 font-bold uppercase tracking-wider">Status</p>
+                        <p class="text-lg font-black text-amber-400">Ready for Submission</p>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">Calculate FD = Frequency ÷ Class Width for each missing bar and adjust the sliders, then click <strong>"Submit &amp; Mark Histogram"</strong>.</p>
+                    </div>
+
+                    <div class="p-3 bg-amber-950/60 border border-amber-500/30 rounded-xl text-amber-200 text-[11px] leading-relaxed">
+                        <i class="fa-solid fa-lightbulb text-amber-400 mr-1"></i> <strong>Examiner Tip:</strong> Always look for a row where you know BOTH the frequency and the bar on the graph. Use FD = Frequency ÷ Width to establish the vertical scale units per grid square!
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SECTION 1: KEY RULES & MATHEMATICAL PRINCIPLES -->
+        <section class="bg-white rounded-2xl border-2 border-slate-200 shadow-lg p-6 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-3 h-full bg-cyan-600"></div>
+            <div class="flex items-center justify-between mb-6 flex-wrap gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-cyan-50 flex items-center justify-center text-cyan-700 text-xl font-black">1</div>
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">Key Rules &amp; Mathematical Conventions</h2>
+                        <p class="text-sm text-slate-500">Bar Charts vs Histograms, Frequency Density Formula Triangle, and Bar Area Proportions.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Concept Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs mb-8">
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 hover:border-cyan-400 transition-all">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="w-7 h-7 rounded-lg bg-cyan-100 text-cyan-700 font-bold flex items-center justify-center text-sm"><i class="fa-solid fa-chart-bar"></i></span>
+                        <h4 class="font-bold text-slate-900 text-sm">Bar Charts vs Histograms</h4>
+                    </div>
+                    <ul class="list-disc list-inside space-y-1 text-slate-600">
+                        <li><strong>Bar Charts:</strong> Discrete data, equal bar widths with gaps. Height = Frequency.</li>
+                        <li><strong>Histograms:</strong> Continuous data, grouped in potentially unequal intervals (no gaps). <strong>Area = Frequency</strong>.</li>
+                    </ul>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 hover:border-cyan-400 transition-all">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 font-bold flex items-center justify-center text-sm"><i class="fa-solid fa-triangle-exclamation"></i></span>
+                        <h4 class="font-bold text-slate-900 text-sm">The Formula Triangle</h4>
+                    </div>
+                    <ul class="list-disc list-inside space-y-1 text-slate-600">
+                        <li><strong>Frequency Density = Frequency ÷ Class Width</strong></li>
+                        <li><strong>Frequency = Frequency Density × Class Width</strong></li>
+                        <li><strong>Class Width = Frequency ÷ Frequency Density</strong></li>
+                    </ul>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 hover:border-cyan-400 transition-all">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-sm"><i class="fa-solid fa-ruler-combined"></i></span>
+                        <h4 class="font-bold text-slate-900 text-sm">Finding the Vertical Scale</h4>
+                    </div>
+                    <ul class="list-disc list-inside space-y-1 text-slate-600">
+                        <li>Look for a "complete" row where both frequency and bar height are given.</li>
+                        <li>Calculate FD = Frequency ÷ Width to mark vertical axis numbers.</li>
+                        <li>For partial intervals, multiply the partial width by the bar's FD!</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Detailed Step-by-Step Calculation Guide -->
+            <div class="bg-slate-900 text-white rounded-2xl p-6 border border-slate-800 space-y-6 mb-8">
+                <div class="flex items-center gap-3 border-b border-slate-800 pb-4">
+                    <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center font-black text-lg border border-amber-500/30">
+                        <i class="fa-solid fa-calculator"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-extrabold text-amber-300">How to Calculate Frequency Density &amp; Bar Areas Step-by-Step</h3>
+                        <p class="text-xs text-slate-400">Mastering unequal class intervals and converting bar areas into item counts.</p>
+                    </div>
+                </div>
+
+                <!-- 4 Steps Cards Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+                    
+                    <div class="bg-slate-950 p-4 rounded-xl border border-cyan-500/30 space-y-2">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                            <span class="font-bold text-cyan-400 text-sm">1. Find Class Width</span>
+                            <span class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-mono text-[10px]">Width = Upper - Lower</span>
+                        </div>
+                        <p class="text-slate-300 leading-relaxed text-[11px]">Subtract lower bound from upper bound for each class interval.</p>
+                        <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 font-mono text-[10px] text-slate-200">
+                            Example: 20 ≤ a &lt; 50<br> Width = 50 - 20 = 30
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-950 p-4 rounded-xl border border-amber-500/30 space-y-2">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                            <span class="font-bold text-amber-400 text-sm">2. Compute FD</span>
+                            <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono text-[10px]">FD = Freq ÷ Width</span>
+                        </div>
+                        <p class="text-slate-300 leading-relaxed text-[11px]">Divide group frequency by class width to get bar height.</p>
+                        <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 font-mono text-[10px] text-slate-200">
+                            Example: Freq = 15, Width = 30<br> FD = 15 ÷ 30 = 0.5
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-950 p-4 rounded-xl border border-indigo-500/30 space-y-2">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                            <span class="font-bold text-indigo-400 text-sm">3. Plot Bar Height</span>
+                            <span class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-mono text-[10px]">Y-Axis = FD</span>
+                        </div>
+                        <p class="text-slate-300 leading-relaxed text-[11px]">Draw bar spanning the class interval up to calculated FD height.</p>
+                        <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 font-mono text-[10px] text-slate-200">
+                            Bar drawn from x = 20 to x = 50 at height y = 0.5.
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-950 p-4 rounded-xl border border-pink-500/30 space-y-2">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                            <span class="font-bold text-pink-400 text-sm">4. Read Frequency</span>
+                            <span class="px-2 py-0.5 rounded bg-pink-500/20 text-pink-300 font-mono text-[10px]">Area = Freq</span>
+                        </div>
+                        <p class="text-slate-300 leading-relaxed text-[11px]">Multiply partial width by bar FD to find partial frequencies!</p>
+                        <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 font-mono text-[10px] text-slate-200">
+                            Example: 30 ≤ a &lt; 50 (Width = 20):<br> Freq = 20 × 0.5 = 10
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Quickfire FD Calculator Tool -->
+            <div class="p-4 rounded-xl bg-slate-900 text-white border border-slate-800 space-y-3">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                    <span class="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i> Interactive Quickfire FD &amp; Area Calculator
+                    </span>
+                    <span class="text-[10px] text-slate-400 font-mono">Formula Engine</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+                    <div class="sm:col-span-4">
+                        <label class="text-[10px] text-slate-400 font-bold block mb-1">Frequency (F)</label>
+                        <input type="number" id="quick-fd-freq" value="30" placeholder="Enter frequency..." class="w-full px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-white font-mono text-xs font-bold focus:outline-none focus:border-amber-400">
+                    </div>
+                    <div class="sm:col-span-4">
+                        <label class="text-[10px] text-slate-400 font-bold block mb-1">Class Interval (e.g. 10-25)</label>
+                        <div class="flex items-center gap-1">
+                            <input type="number" id="quick-fd-min" value="10" class="w-full px-2 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-white font-mono text-xs font-bold focus:outline-none focus:border-amber-400">
+                            <span class="text-xs text-slate-400">to</span>
+                            <input type="number" id="quick-fd-max" value="25" class="w-full px-2 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-white font-mono text-xs font-bold focus:outline-none focus:border-amber-400">
+                        </div>
+                    </div>
+                    <div class="sm:col-span-4 self-end">
+                        <button onclick="calcQuickFD()" class="w-full py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold rounded-lg text-xs transition-all">
+                            Calculate FD &amp; Bar Area
+                        </button>
+                    </div>
+                </div>
+                <div id="quick-fd-out" class="p-3 bg-slate-950 rounded-lg border border-slate-800 text-xs font-mono text-slate-300 flex flex-wrap justify-between gap-2">
+                    <span>Width: <strong class="text-white">15</strong></span>
+                    <span>FD: <strong class="text-cyan-400">2.0</strong></span>
+                    <span>Bar Area: <strong class="text-emerald-400">30 units²</strong></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: CONCEPT & SPOT-THE-ERROR CHECK -->
+        <section class="bg-white rounded-2xl border-2 border-slate-200 shadow-lg p-6 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-3 h-full bg-indigo-600"></div>
+            
+            <div class="flex items-center justify-between mb-6 flex-wrap gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-100 flex items-center justify-center text-indigo-700 text-xl font-black">2</div>
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">Concept &amp; Misconception Check</h2>
+                        <p class="text-sm text-slate-500">Test your understanding of histogram rules, bar chart differences, and area proportions.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="concept-questions-grid">
+                <!-- Concept Questions populated dynamically -->
+            </div>
+        </section>
+
+        <!-- SECTION 3: PROGRESS CHECK PRACTICE QUESTIONS -->
+        <section class="bg-white rounded-2xl border-2 border-slate-200 shadow-xl p-6 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-3 h-full bg-cyan-600"></div>
+            
+            <div class="flex items-center justify-between mb-6 flex-wrap gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-cyan-100 flex items-center justify-center text-cyan-800 text-xl font-black">3</div>
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">Progress Check Practice Questions</h2>
+                        <p class="text-sm text-slate-500">Solve these GCSE exam-style tasks on frequency density tables, histograms, and partial interval estimates.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="progress-questions-grid">
+                <!-- Progress Check Questions populated dynamically -->
+            </div>
+        </section>
+
+        <!-- SECTION 4: GCSE MATRIX EXTENSION CHALLENGES (ALL QUESTIONS SHOWN WITH SCALED GRAPHS) -->
+        <section class="bg-white rounded-2xl border-2 border-purple-200 shadow-xl p-6 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-3 h-full bg-purple-600"></div>
+            
+            <div class="flex items-center justify-between mb-6 flex-wrap gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-purple-100 flex items-center justify-center text-purple-800 text-xl font-black">4</div>
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">GCSE Matrix Extension Challenges</h2>
+                        <p class="text-sm text-slate-500">Master high-tier GCSE multi-mark problems involving missing FD scales, median estimations, area proportions, and dual datasets.</p>
+                    </div>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-purple-100 border border-purple-300 text-purple-800 text-xs font-black">
+                    High Tier GCSE (3 Marks Each)
+                </span>
+            </div>
+
+            <!-- GCSE Matrix Grid displaying ALL questions simultaneously -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="matrix-challenges-grid">
+                <!-- All Matrix Challenges populated dynamically -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="mt-12 text-center text-xs text-slate-500 font-semibold border-t border-slate-200 pt-6">
+        <p>GCSE Mathematics</p>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        
+        // Global User Progress State
+        let completedTasks = new Set();
+        let totalStars = 0;
+
+        // --- SIMULATOR DATA & STATE ---
+        const histoSimPresets = {
+            sunflowers: {
+                title: "Sunflower Heights (N=88)",
+                unit: "cm",
+                xLabel: "Height (h cm)",
+                classes: [
+                    { min: 100, max: 120, freq: 20 },
+                    { min: 120, max: 140, freq: 30 },
+                    { min: 140, max: 150, freq: 20 },
+                    { min: 150, max: 180, freq: 18 }
+                ]
+            },
+            cinema: {
+                title: "Cinema Audience Ages (N=149)",
+                unit: "years",
+                xLabel: "Age (a years)",
+                classes: [
+                    { min: 10, max: 20, freq: 30 },
+                    { min: 20, max: 25, freq: 25 },
+                    { min: 25, max: 40, freq: 45 },
+                    { min: 40, max: 50, freq: 35 },
+                    { min: 50, max: 80, freq: 14 }
+                ]
+            },
+            trains: {
+                title: "Train Delays (N=54)",
+                unit: "mins",
+                xLabel: "Minutes Late (t mins)",
+                classes: [
+                    { min: 0, max: 5, freq: 16 },
+                    { min: 5, max: 10, freq: 10 },
+                    { min: 10, max: 20, freq: 12 },
+                    { min: 20, max: 30, freq: 8 },
+                    { min: 30, max: 50, freq: 8 }
+                ]
+            },
+            cars: {
+                title: "Car Speeds (N=100)",
+                unit: "km/h",
+                xLabel: "Speed (s km/h)",
+                classes: [
+                    { min: 60, max: 65, freq: 15 },
+                    { min: 65, max: 70, freq: 25 },
+                    { min: 70, max: 80, freq: 36 },
+                    { min: 80, max: 100, freq: 24 }
+                ]
+            }
+        };
+
+        let currentSimDataset = JSON.parse(JSON.stringify(histoSimPresets.sunflowers));
+
+        // --- DRAW HISTOGRAM WORKSHOP STATE ---
+        const drawHistoTasks = [
+            {
+                title: "Task 1: School Travel Times",
+                desc: "15 students took between 15 and 30 mins to travel to school (FD = 1.0). Use this to set the FD heights for: 0-10m (Freq 20), 10-15m (Freq 35), and 30-55m (Freq 10).",
+                xMin: 0,
+                xMax: 60,
+                unit: "mins",
+                completeRow: { min: 15, max: 30, freq: 15, fd: 1.0 },
+                missingBars: [
+                    { min: 0, max: 10, targetFreq: 20, targetFD: 2.0, userFD: 1.0 },
+                    { min: 10, max: 15, targetFreq: 35, targetFD: 7.0, userFD: 3.0 },
+                    { min: 30, max: 55, targetFreq: 10, targetFD: 0.4, userFD: 0.2 }
+                ]
+            },
+            {
+                title: "Task 2: Gym Participant Weights",
+                desc: "15 participants weigh 60 to 75 kg (FD = 1.0). Find the FD heights for: 40-50kg (Freq 10), 50-55kg (Freq 20), 55-60kg (Freq 25), and 75-95kg (Freq 8).",
+                xMin: 40,
+                xMax: 100,
+                unit: "kg",
+                completeRow: { min: 60, max: 75, freq: 15, fd: 1.0 },
+                missingBars: [
+                    { min: 40, max: 50, targetFreq: 10, targetFD: 1.0, userFD: 0.5 },
+                    { min: 50, max: 55, targetFreq: 20, targetFD: 4.0, userFD: 2.0 },
+                    { min: 55, max: 60, targetFreq: 25, targetFD: 5.0, userFD: 2.5 },
+                    { min: 75, max: 95, targetFreq: 8, targetFD: 0.4, userFD: 0.2 }
+                ]
+            },
+            {
+                title: "Task 3: Telephone Call Lengths",
+                desc: "24 calls lasted 15 to 30 mins (FD = 1.6). Complete the histogram for: 0-5m (Freq 4), 5-15m (Freq 10), 30-40m (Freq 20), and 40-45m (Freq 6).",
+                xMin: 0,
+                xMax: 50,
+                unit: "mins",
+                completeRow: { min: 15, max: 30, freq: 24, fd: 1.6 },
+                missingBars: [
+                    { min: 0, max: 5, targetFreq: 4, targetFD: 0.8, userFD: 0.4 },
+                    { min: 5, max: 15, targetFreq: 10, targetFD: 1.0, userFD: 0.5 },
+                    { min: 30, max: 40, targetFreq: 20, targetFD: 2.0, userFD: 1.0 },
+                    { min: 40, max: 45, targetFreq: 6, targetFD: 1.2, userFD: 0.6 }
+                ]
+            }
+        ];
+
+        let currentDrawTaskIdx = 0;
+
+        // --- CONCEPT QUESTIONS DATA ---
+        const conceptQuestions = [
+            {
+                id: "c1",
+                title: "Bar Height vs Area",
+                statement: "In a histogram with unequal class intervals, the height of a bar directly represents the total frequency of that group.",
+                correctIsTrue: false,
+                explanation: "FALSE! In a histogram, the HEIGHT represents Frequency Density (FD), while the AREA of the bar represents the Frequency!"
+            },
+            {
+                id: "c2",
+                title: "Frequency Density Formula",
+                statement: "Frequency Density is calculated by dividing the group Frequency by the Class Width (FD = Freq ÷ Class Width).",
+                correctIsTrue: true,
+                explanation: "CORRECT! Frequency Density measures 'frequency per unit value' along the x-axis, so FD = Frequency ÷ Class Width."
+            },
+            {
+                id: "c3",
+                title: "Gaps Between Bars",
+                statement: "Histograms drawn for continuous data should always have equal gaps between the vertical bars.",
+                correctIsTrue: false,
+                explanation: "FALSE! Histograms for continuous data have NO gaps between bars because continuous intervals join end-to-end (e.g. 10 to 20, 20 to 30)."
+            },
+            {
+                id: "c4",
+                title: "Estimating Partial Intervals",
+                statement: "To estimate the frequency in a partial range of a bar, you multiply the width of that partial range by the bar's Frequency Density.",
+                correctIsTrue: true,
+                explanation: "CORRECT! Since Area = Frequency, taking a fraction of the bar's width and multiplying by its FD gives the exact area (frequency) of that partial slice."
+            }
+        ];
+
+        // --- PROGRESS CHECK QUESTIONS DATA ---
+        const progressQuestions = [
+            {
+                id: "p1",
+                title: "Q1. Table FD Calculation",
+                prompt: "Grouped table: 0 < w ≤ 10 (Freq 30), 10 < w ≤ 20 (Freq 40), 20 < w ≤ 35 (Freq 45), 35 < w ≤ 50 (Freq 15). Calculate the Frequency Density for the 20 < w ≤ 35 group.",
+                targetVal: 3,
+                unit: "items per unit",
+                explanation: "Class width = 35 - 20 = 15. Frequency = 45. Frequency Density = 45 ÷ 15 = 3.0."
+            },
+            {
+                id: "p2",
+                title: "Q2. Train Delays Histogram Frequency",
+                prompt: "Using the histogram graph above: work out the frequency for 10 < t ≤ 20 mins late.",
+                targetVal: 12,
+                unit: "trains",
+                explanation: "Class width = 20 - 10 = 10. Height FD = 1.2. Frequency = Area = 10 × 1.2 = 12 trains.",
+                svg: `<svg viewBox="0 0 340 180" class="w-full h-auto bg-slate-950 rounded-xl mb-3 border border-slate-800">
+                    <line x1="45" y1="20" x2="45" y2="150" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <line x1="45" y1="150" x2="320" y2="150" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <line x1="45" y1="117.5" x2="320" y2="117.5" stroke="#334155" stroke-dasharray="2,2"/>
+                    <text x="38" y="121" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="end">1.0</text>
+                    <line x1="45" y1="85" x2="320" y2="85" stroke="#334155" stroke-dasharray="2,2"/>
+                    <text x="38" y="88" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="end">2.0</text>
+                    <line x1="45" y1="52.5" x2="320" y2="52.5" stroke="#334155" stroke-dasharray="2,2"/>
+                    <text x="38" y="56" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="end">3.0</text>
+                    <text x="45" y="163" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">0</text>
+                    <text x="100" y="163" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">10</text>
+                    <text x="155" y="163" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">20</text>
+                    <text x="210" y="163" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">30</text>
+                    <text x="320" y="163" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">50</text>
+                    <rect x="45" y="46" width="27.5" height="104" fill="#0891b2" fill-opacity="0.4" stroke="#06b6d4" stroke-width="1.5"/>
+                    <rect x="72.5" y="85" width="27.5" height="65" fill="#0891b2" fill-opacity="0.4" stroke="#06b6d4" stroke-width="1.5"/>
+                    <rect x="100" y="111" width="55" height="39" fill="#f59e0b" fill-opacity="0.5" stroke="#f59e0b" stroke-width="2"/>
+                    <rect x="155" y="124" width="55" height="26" fill="#0891b2" fill-opacity="0.4" stroke="#06b6d4" stroke-width="1.5"/>
+                    <rect x="210" y="137" width="110" height="13" fill="#0891b2" fill-opacity="0.4" stroke="#06b6d4" stroke-width="1.5"/>
+                    <text x="182" y="176" fill="#e2e8f0" font-size="9" font-weight="bold" text-anchor="middle">Time t (mins)</text>
+                    <text x="15" y="85" fill="#38bdf8" font-size="8" font-weight="bold" text-anchor="middle" transform="rotate(-90, 15, 85)">FD</text>
+                </svg>`
+            },
+            {
+                id: "p3",
+                title: "Q3. Car Speed Over 85 km/h",
+                prompt: "100 cars measured on histogram above. Estimate how many cars had a speed of MORE than 85 km/h.",
+                targetVal: 18,
+                unit: "cars",
+                explanation: "Group 80-100 km/h has Total Freq = 24 (Width = 20, FD = 1.2). Range 85 to 100 km/h is width 15 (3/4 of bar). 3/4 × 24 = 18 cars.",
+                svg: `<svg viewBox="0 0 340 180" class="w-full h-auto bg-slate-950 rounded-xl mb-3 border border-slate-800">
+                    <line x1="45" y1="20" x2="45" y2="150" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <line x1="45" y1="150" x2="320" y2="150" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <text x="38" y="128" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="end">1.0</text>
+                    <text x="38" y="85" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="end">3.0</text>
+                    <text x="38" y="42" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="end">5.0</text>
+                    <text x="45" y="163" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">60</text>
+                    <text x="114" y="163" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">70</text>
+                    <text x="182" y="163" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">80</text>
+                    <text x="217" y="163" fill="#f59e0b" font-size="9" font-weight="bold" font-family="monospace" text-anchor="middle">85</text>
+                    <text x="320" y="163" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">100</text>
+                    <rect x="45" y="85" width="34.4" height="65" fill="#0891b2" fill-opacity="0.4" stroke="#06b6d4" stroke-width="1.5"/>
+                    <rect x="79.4" y="41.7" width="34.4" height="108.3" fill="#0891b2" fill-opacity="0.4" stroke="#06b6d4" stroke-width="1.5"/>
+                    <rect x="113.8" y="72" width="68.8" height="78" fill="#0891b2" fill-opacity="0.4" stroke="#06b6d4" stroke-width="1.5"/>
+                    <rect x="182.5" y="124" width="34.4" height="26" fill="#0891b2" fill-opacity="0.3" stroke="#06b6d4" stroke-width="1.5"/>
+                    <rect x="216.9" y="124" width="103.1" height="26" fill="#f59e0b" fill-opacity="0.6" stroke="#f59e0b" stroke-width="2"/>
+                    <line x1="216.9" y1="20" x2="216.9" y2="150" stroke="#f59e0b" stroke-dasharray="3,3" stroke-width="2"/>
+                    <text x="182" y="176" fill="#e2e8f0" font-size="9" font-weight="bold" text-anchor="middle">Speed s (km/h)</text>
+                    <text x="15" y="85" fill="#38bdf8" font-size="8" font-weight="bold" text-anchor="middle" transform="rotate(-90, 15, 85)">FD</text>
+                </svg>`
+            },
+            {
+                id: "p4",
+                title: "Q4. Call Center Total Calls",
+                prompt: "Using the call duration histogram above: calculate the total frequency of calls lasting MORE than 15 minutes.",
+                targetVal: 50,
+                unit: "calls",
+                explanation: "Calls > 15 mins = 15-30m (Freq 24) + 30-40m (Freq 20) + 40-45m (Freq 6) = 24 + 20 + 6 = 50 calls.",
+                svg: `<svg viewBox="0 0 340 180" class="w-full h-auto bg-slate-950 rounded-xl mb-3 border border-slate-800">
+                    <line x1="45" y1="20" x2="45" y2="150" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <line x1="45" y1="150" x2="320" y2="150" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <text x="38" y="110" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="end">1.0</text>
+                    <text x="38" y="58" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="end">2.0</text>
+                    <text x="45" y="163" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">0</text>
+                    <text x="127.5" y="163" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">15</text>
+                    <text x="210" y="163" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">30</text>
+                    <text x="265" y="163" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">40</text>
+                    <text x="292.5" y="163" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">45</text>
+                    <rect x="45" y="108.4" width="27.5" height="41.6" fill="#0891b2" fill-opacity="0.3" stroke="#06b6d4" stroke-width="1.5"/>
+                    <rect x="72.5" y="98" width="55" height="52" fill="#0891b2" fill-opacity="0.3" stroke="#06b6d4" stroke-width="1.5"/>
+                    <rect x="127.5" y="66.8" width="82.5" height="83.2" fill="#f59e0b" fill-opacity="0.5" stroke="#f59e0b" stroke-width="1.5"/>
+                    <rect x="210" y="46" width="55" height="104" fill="#f59e0b" fill-opacity="0.5" stroke="#f59e0b" stroke-width="1.5"/>
+                    <rect x="265" y="87.6" width="27.5" height="62.4" fill="#f59e0b" fill-opacity="0.5" stroke="#f59e0b" stroke-width="1.5"/>
+                    <text x="182" y="176" fill="#e2e8f0" font-size="9" font-weight="bold" text-anchor="middle">Call Duration x (mins)</text>
+                    <text x="15" y="85" fill="#38bdf8" font-size="8" font-weight="bold" text-anchor="middle" transform="rotate(-90, 15, 85)">FD</text>
+                </svg>`
+            },
+            {
+                id: "p5",
+                title: "Q5. Keep-Fit Weight Class Missing Frequency",
+                prompt: "Keep-fit class histogram bar for 55 ≤ w < 60 kg (highlighted) has height FD = 5.0. Calculate the missing frequency for this group.",
+                targetVal: 25,
+                unit: "people",
+                explanation: "Class width = 60 - 55 = 5 kg. Height FD = 5.0. Frequency = Width × FD = 5 × 5.0 = 25 people.",
+                svg: `<svg viewBox="0 0 340 180" class="w-full h-auto bg-slate-950 rounded-xl mb-3 border border-slate-800">
+                    <line x1="45" y1="20" x2="45" y2="150" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <line x1="45" y1="150" x2="320" y2="150" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <text x="38" y="128" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="end">1.0</text>
+                    <text x="38" y="42" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="end">5.0</text>
+                    <text x="45" y="163" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">40</text>
+                    <text x="91" y="163" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">50</text>
+                    <text x="114" y="163" fill="#f59e0b" font-size="9" font-weight="bold" font-family="monospace" text-anchor="middle">55</text>
+                    <text x="137" y="163" fill="#f59e0b" font-size="9" font-weight="bold" font-family="monospace" text-anchor="middle">60</text>
+                    <text x="205" y="163" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">75</text>
+                    <text x="297" y="163" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">95</text>
+                    <rect x="45" y="128.3" width="45.8" height="21.7" fill="#0891b2" fill-opacity="0.3" stroke="#06b6d4" stroke-width="1.5"/>
+                    <rect x="90.8" y="46" width="22.9" height="104" fill="#0891b2" fill-opacity="0.3" stroke="#06b6d4" stroke-width="1.5"/>
+                    <rect x="113.8" y="41.7" width="22.9" height="108.3" fill="#f59e0b" fill-opacity="0.6" stroke="#f59e0b" stroke-width="2"/>
+                    <rect x="136.7" y="128.3" width="68.8" height="21.7" fill="#0891b2" fill-opacity="0.3" stroke="#06b6d4" stroke-width="1.5"/>
+                    <rect x="205.4" y="141.3" width="91.7" height="8.7" fill="#0891b2" fill-opacity="0.3" stroke="#06b6d4" stroke-width="1.5"/>
+                    <text x="182" y="176" fill="#e2e8f0" font-size="9" font-weight="bold" text-anchor="middle">Weight w (kg)</text>
+                    <text x="15" y="85" fill="#38bdf8" font-size="8" font-weight="bold" text-anchor="middle" transform="rotate(-90, 15, 85)">FD</text>
+                </svg>`
+            },
+            {
+                id: "p6",
+                title: "Q6. Doctor Surgery Time Percentage",
+                prompt: "150 total patients at surgery. The highlighted bar area for patients spending between 25 and 40 minutes equals 27 patients. Calculate the percentage of patients spending 25-40 mins.",
+                targetVal: 18,
+                unit: "%",
+                explanation: "Percentage = (27 ÷ 150) × 100 = 18%.",
+                svg: `<svg viewBox="0 0 340 180" class="w-full h-auto bg-slate-950 rounded-xl mb-3 border border-slate-800">
+                    <line x1="45" y1="20" x2="45" y2="150" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <line x1="45" y1="150" x2="320" y2="150" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <text x="38" y="120" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="end">2.0</text>
+                    <text x="38" y="38" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="end">7.0</text>
+                    <text x="45" y="163" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">0</text>
+                    <text x="100" y="163" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">10</text>
+                    <text x="127.5" y="163" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">15</text>
+                    <text x="155" y="163" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">20</text>
+                    <text x="182.5" y="163" fill="#f59e0b" font-size="9" font-weight="bold" font-family="monospace" text-anchor="middle">25</text>
+                    <text x="265" y="163" fill="#f59e0b" font-size="9" font-weight="bold" font-family="monospace" text-anchor="middle">40</text>
+                    <rect x="45" y="117.5" width="55" height="32.5" fill="#0891b2" fill-opacity="0.3" stroke="#06b6d4" stroke-width="1.5"/>
+                    <rect x="100" y="124" width="27.5" height="26" fill="#0891b2" fill-opacity="0.3" stroke="#06b6d4" stroke-width="1.5"/>
+                    <rect x="127.5" y="36.2" width="27.5" height="113.8" fill="#0891b2" fill-opacity="0.3" stroke="#06b6d4" stroke-width="1.5"/>
+                    <rect x="155" y="88.2" width="27.5" height="61.8" fill="#0891b2" fill-opacity="0.3" stroke="#06b6d4" stroke-width="1.5"/>
+                    <rect x="182.5" y="130.5" width="82.5" height="19.5" fill="#f59e0b" fill-opacity="0.6" stroke="#f59e0b" stroke-width="2"/>
+                    <text x="182" y="176" fill="#e2e8f0" font-size="9" font-weight="bold" text-anchor="middle">Time t (mins)</text>
+                    <text x="15" y="85" fill="#38bdf8" font-size="8" font-weight="bold" text-anchor="middle" transform="rotate(-90, 15, 85)">FD</text>
+                </svg>`
+            }
+        ];
+
+        // --- MATRIX CHALLENGES DATA WITH EMBEDDED SCALED SVGS ---
+        const matrixChallenges = [
+            {
+                id: "m1",
+                title: "Challenge 1: Finding Missing FD Vertical Axis Scale",
+                desc: "A histogram has an unknown FD vertical scale. A bar for class 10 ≤ x < 25 has a known frequency of 45 and is drawn 6 grid squares high. What is the FD scale per grid square?",
+                targetVal: 0.5,
+                unit: "FD units per square",
+                explanation: "Class width = 25 - 10 = 15. Frequency = 45. FD = 45 ÷ 15 = 3.0. Since 6 grid squares represent FD = 3.0, 1 square = 3.0 ÷ 6 = 0.5.",
+                svg: `<svg viewBox="0 0 340 180" class="w-full h-auto bg-slate-950 rounded-xl mb-3 border border-slate-800">
+                    <line x1="45" y1="20" x2="45" y2="150" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <line x1="45" y1="150" x2="320" y2="150" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <!-- Grid horizontal lines for grid squares -->
+                    <line x1="45" y1="128.3" x2="320" y2="128.3" stroke="#334155" stroke-dasharray="2,2"/>
+                    <line x1="45" y1="106.6" x2="320" y2="106.6" stroke="#334155" stroke-dasharray="2,2"/>
+                    <line x1="45" y1="85" x2="320" y2="85" stroke="#334155" stroke-dasharray="2,2"/>
+                    <line x1="45" y1="63.3" x2="320" y2="63.3" stroke="#334155" stroke-dasharray="2,2"/>
+                    <line x1="45" y1="41.6" x2="320" y2="41.6" stroke="#334155" stroke-dasharray="2,2"/>
+                    <line x1="45" y1="20" x2="320" y2="20" stroke="#334155" stroke-dasharray="2,2"/>
+                    <text x="38" y="153" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="end">0</text>
+                    <text x="38" y="23" fill="#a855f7" font-size="9" font-family="monospace" font-weight="bold" text-anchor="end">? FD</text>
+                    <text x="45" y="163" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">0</text>
+                    <text x="100" y="163" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">10</text>
+                    <text x="182.5" y="163" fill="#f59e0b" font-size="9" font-weight="bold" font-family="monospace" text-anchor="middle">25</text>
+                    <rect x="100" y="20" width="82.5" height="130" fill="#a855f7" fill-opacity="0.4" stroke="#c084fc" stroke-width="2"/>
+                    <text x="141" y="80" fill="#f59e0b" font-size="11" font-weight="bold" font-family="monospace" text-anchor="middle">Freq = 45</text>
+                    <text x="141" y="98" fill="#e2e8f0" font-size="9" font-family="monospace" text-anchor="middle">(6 Grid Squares High)</text>
+                    <text x="182" y="176" fill="#e2e8f0" font-size="9" font-weight="bold" text-anchor="middle">Value x</text>
+                    <text x="15" y="85" fill="#c084fc" font-size="8" font-weight="bold" text-anchor="middle" transform="rotate(-90, 15, 85)">FD (Grid Units)</text>
+                </svg>`
+            },
+            {
+                id: "m2",
+                title: "Challenge 2: Estimating Median from Histogram",
+                desc: "A dataset of N = 100 continuous items has bars: 0-10 (Freq 20, FD 2.0) and 10-30 (Freq 60, FD 3.0). Estimate the median value of x.",
+                targetVal: 20,
+                unit: "units",
+                explanation: "Total N = 100, median item is the 50th. Group 0-10 contains 20 items. We need 30 more items from the 10-30 group. Width required = 30 ÷ FD(3.0) = 10 units. Median x = 10 + 10 = 20.",
+                svg: `<svg viewBox="0 0 340 180" class="w-full h-auto bg-slate-950 rounded-xl mb-3 border border-slate-800">
+                    <line x1="45" y1="20" x2="45" y2="150" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <line x1="45" y1="150" x2="320" y2="150" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <text x="38" y="115" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="end">1.0</text>
+                    <text x="38" y="80" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="end">2.0</text>
+                    <text x="38" y="45" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="end">3.0</text>
+                    <text x="45" y="163" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">0</text>
+                    <text x="100" y="163" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">10</text>
+                    <text x="155" y="163" fill="#f59e0b" font-size="9" font-weight="bold" font-family="monospace" text-anchor="middle">20</text>
+                    <text x="210" y="163" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">30</text>
+                    <text x="320" y="163" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">50</text>
+                    <rect x="45" y="80" width="55" height="70" fill="#0891b2" fill-opacity="0.4" stroke="#06b6d4" stroke-width="1.5"/>
+                    <text x="72.5" y="115" fill="#38bdf8" font-size="9" font-weight="bold" text-anchor="middle">20 items</text>
+                    <rect x="100" y="45" width="110" height="105" fill="#a855f7" fill-opacity="0.4" stroke="#c084fc" stroke-width="1.5"/>
+                    <text x="155" y="85" fill="#c084fc" font-size="9" font-weight="bold" text-anchor="middle">60 items</text>
+                    <!-- Dashed Median Line at x=20 -->
+                    <line x1="155" y1="20" x2="155" y2="150" stroke="#f59e0b" stroke-width="2" stroke-dasharray="3,3"/>
+                    <text x="155" y="32" fill="#f59e0b" font-size="9" font-weight="bold" text-anchor="middle">Median x = 20</text>
+                    <text x="182" y="176" fill="#e2e8f0" font-size="9" font-weight="bold" text-anchor="middle">Value x</text>
+                    <text x="15" y="85" fill="#c084fc" font-size="8" font-weight="bold" text-anchor="middle" transform="rotate(-90, 15, 85)">FD</text>
+                </svg>`
+            },
+            {
+                id: "m3",
+                title: "Challenge 3: Sample Weight Proportion",
+                desc: "A sample of 200 apples has histogram bar areas totaling 500 cm². The bar section for weights 150g to 180g has an area of 125 cm². How many apples weigh 150g to 180g?",
+                targetVal: 50,
+                unit: "apples",
+                explanation: "Proportion = 125 ÷ 500 = 0.25 (or 25%). Number of apples = 25% of 200 = 50 apples.",
+                svg: `<svg viewBox="0 0 340 180" class="w-full h-auto bg-slate-950 rounded-xl mb-3 border border-slate-800">
+                    <line x1="45" y1="20" x2="45" y2="150" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <line x1="45" y1="150" x2="320" y2="150" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <text x="45" y="163" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">100</text>
+                    <text x="135" y="163" fill="#f59e0b" font-size="9" font-weight="bold" font-family="monospace" text-anchor="middle">150</text>
+                    <text x="225" y="163" fill="#f59e0b" font-size="9" font-weight="bold" font-family="monospace" text-anchor="middle">180</text>
+                    <text x="320" y="163" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">240</text>
+                    <rect x="45" y="110" width="90" height="40" fill="#0891b2" fill-opacity="0.3" stroke="#06b6d4" stroke-width="1.5"/>
+                    <rect x="135" y="45" width="90" height="105" fill="#f59e0b" fill-opacity="0.6" stroke="#f59e0b" stroke-width="2"/>
+                    <rect x="225" y="90" width="95" height="60" fill="#0891b2" fill-opacity="0.3" stroke="#06b6d4" stroke-width="1.5"/>
+                    <text x="180" y="90" fill="#f59e0b" font-size="10" font-weight="bold" font-family="monospace" text-anchor="middle">Area = 125 cm²</text>
+                    <text x="180" y="105" fill="#e2e8f0" font-size="9" font-family="monospace" text-anchor="middle">(25% of 500 cm²)</text>
+                    <text x="182" y="176" fill="#e2e8f0" font-size="9" font-weight="bold" text-anchor="middle">Apple Weight (g)</text>
+                    <text x="15" y="85" fill="#c084fc" font-size="8" font-weight="bold" text-anchor="middle" transform="rotate(-90, 15, 85)">FD</text>
+                </svg>`
+            },
+            {
+                id: "m4",
+                title: "Challenge 4: Farm Area Estimation",
+                desc: "285 farms represented. Area 10-25 ha (Freq 75), 25-30 ha (Freq 60), 30-40 ha (Freq 50), 40-50 ha (Freq 40), 50-75 ha (Freq 60). Estimate farms with area > 38 hectares.",
+                targetVal: 110,
+                unit: "farms",
+                explanation: "Class 30-40 ha has Freq 50 (FD = 5). Range 38-40 ha has width 2, so Freq = 2 × 5 = 10. Class 40-50 ha = 40. Class 50-75 ha = 60. Total > 38 ha = 10 + 40 + 60 = 110 farms.",
+                svg: `<svg viewBox="0 0 340 180" class="w-full h-auto bg-slate-950 rounded-xl mb-3 border border-slate-800">
+                    <line x1="45" y1="20" x2="45" y2="150" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <line x1="45" y1="150" x2="320" y2="150" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <text x="45" y="163" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">10</text>
+                    <text x="108" y="163" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">25</text>
+                    <text x="129" y="163" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">30</text>
+                    <text x="162" y="163" fill="#f59e0b" font-size="9" font-weight="bold" font-family="monospace" text-anchor="middle">38</text>
+                    <text x="171" y="163" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">40</text>
+                    <text x="213" y="163" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">50</text>
+                    <text x="320" y="163" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">75</text>
+                    <rect x="45" y="95" width="63" height="55" fill="#0891b2" fill-opacity="0.3" stroke="#06b6d4" stroke-width="1.5"/>
+                    <rect x="108" y="20" width="21" height="130" fill="#0891b2" fill-opacity="0.3" stroke="#06b6d4" stroke-width="1.5"/>
+                    <rect x="129" y="95" width="33" height="55" fill="#0891b2" fill-opacity="0.3" stroke="#06b6d4" stroke-width="1.5"/>
+                    <!-- Highlighted section > 38 ha -->
+                    <rect x="162" y="95" width="9" height="55" fill="#f59e0b" fill-opacity="0.6" stroke="#f59e0b" stroke-width="1.5"/>
+                    <rect x="171" y="106" width="42" height="44" fill="#f59e0b" fill-opacity="0.6" stroke="#f59e0b" stroke-width="1.5"/>
+                    <rect x="213" y="123" width="107" height="27" fill="#f59e0b" fill-opacity="0.6" stroke="#f59e0b" stroke-width="1.5"/>
+                    <line x1="162" y1="20" x2="162" y2="150" stroke="#f59e0b" stroke-dasharray="3,3" stroke-width="2"/>
+                    <text x="182" y="176" fill="#e2e8f0" font-size="9" font-weight="bold" text-anchor="middle">Area (hectares)</text>
+                    <text x="15" y="85" fill="#c084fc" font-size="8" font-weight="bold" text-anchor="middle" transform="rotate(-90, 15, 85)">FD</text>
+                </svg>`
+            },
+            {
+                id: "m5",
+                title: "Challenge 5: Dual Bookstore Comparison",
+                desc: "Bookstore A sells 180 books. Bookstore B sells books: 0-5 (Freq 80), 5-10 (Freq 20), 10-20 (Freq 24), 20-40 (Freq 96). What is the total number of books sold at Bookstore B?",
+                targetVal: 220,
+                unit: "books",
+                explanation: "Total books at Bookstore B = 80 + 20 + 24 + 96 = 220 books.",
+                svg: `<svg viewBox="0 0 340 180" class="w-full h-auto bg-slate-950 rounded-xl mb-3 border border-slate-800">
+                    <line x1="45" y1="20" x2="45" y2="150" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <line x1="45" y1="150" x2="320" y2="150" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <text x="38" y="120" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="end">4.0</text>
+                    <text x="38" y="45" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="end">16.0</text>
+                    <text x="45" y="163" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">0</text>
+                    <text x="79.3" y="163" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">5</text>
+                    <text x="113.7" y="163" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">10</text>
+                    <text x="182.5" y="163" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">20</text>
+                    <text x="320" y="163" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">40</text>
+                    <rect x="45" y="45" width="34.3" height="105" fill="#a855f7" fill-opacity="0.4" stroke="#c084fc" stroke-width="1.5"/>
+                    <rect x="79.3" y="123.7" width="34.3" height="26.3" fill="#a855f7" fill-opacity="0.4" stroke="#c084fc" stroke-width="1.5"/>
+                    <rect x="113.7" y="134.2" width="68.8" height="15.8" fill="#a855f7" fill-opacity="0.4" stroke="#c084fc" stroke-width="1.5"/>
+                    <rect x="182.5" y="118.5" width="137.5" height="31.5" fill="#a855f7" fill-opacity="0.4" stroke="#c084fc" stroke-width="1.5"/>
+                    <text x="182" y="176" fill="#e2e8f0" font-size="9" font-weight="bold" text-anchor="middle">Price P (£)</text>
+                    <text x="15" y="85" fill="#c084fc" font-size="8" font-weight="bold" text-anchor="middle" transform="rotate(-90, 15, 85)">FD</text>
+                </svg>`
+            },
+            {
+                id: "m6",
+                title: "Challenge 6: Fish Weight Scale Factor",
+                desc: "Alan caught fish: 0-400g (Freq 8), 400-600g (Freq 5), 600-800g (Freq 10). If bar 600-800g has height FD = 0.05, what is the frequency for bar 800-1000g drawn at height FD = 0.04?",
+                targetVal: 8,
+                unit: "fish",
+                explanation: "Width = 1000 - 800 = 200g. FD = 0.04. Frequency = 200 × 0.04 = 8 fish.",
+                svg: `<svg viewBox="0 0 340 180" class="w-full h-auto bg-slate-950 rounded-xl mb-3 border border-slate-800">
+                    <line x1="45" y1="20" x2="45" y2="150" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <line x1="45" y1="150" x2="320" y2="150" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <text x="38" y="124" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="end">0.01</text>
+                    <text x="38" y="46" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="end">0.05</text>
+                    <text x="45" y="163" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">0</text>
+                    <text x="162.8" y="163" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">600</text>
+                    <text x="202.1" y="163" fill="#f59e0b" font-size="9" font-weight="bold" font-family="monospace" text-anchor="middle">800</text>
+                    <text x="241.4" y="163" fill="#f59e0b" font-size="9" font-weight="bold" font-family="monospace" text-anchor="middle">1000</text>
+                    <text x="320" y="163" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">1400</text>
+                    <rect x="162.8" y="46" width="39.3" height="104" fill="#0891b2" fill-opacity="0.3" stroke="#06b6d4" stroke-width="1.5"/>
+                    <rect x="202.1" y="66.8" width="39.3" height="83.2" fill="#f59e0b" fill-opacity="0.6" stroke="#f59e0b" stroke-width="2"/>
+                    <rect x="241.4" y="87.6" width="78.6" height="62.4" fill="#0891b2" fill-opacity="0.3" stroke="#06b6d4" stroke-width="1.5"/>
+                    <text x="182" y="176" fill="#e2e8f0" font-size="9" font-weight="bold" text-anchor="middle">Fish Weight w (g)</text>
+                    <text x="15" y="85" fill="#c084fc" font-size="8" font-weight="bold" text-anchor="middle" transform="rotate(-90, 15, 85)">FD</text>
+                </svg>`
+            }
+        ];
+
+        // --- GLOBAL FUNCTIONS DEFINITIONS ---
+
+        function loadHistoSimPreset(key) {
+            if (histoSimPresets[key]) {
+                currentSimDataset = JSON.parse(JSON.stringify(histoSimPresets[key]));
+                renderHistoSimTableInputs();
+                renderHistoSimWorkspace();
+                showToast("Preset Loaded", currentSimDataset.title);
+            }
+        }
+
+        function renderHistoSimTableInputs() {
+            const container = document.getElementById('histo-dataset-table-container');
+            if (!container) return;
+            let html = '';
+            currentSimDataset.classes.forEach((c, idx) => {
+                const width = c.max - c.min;
+                const fd = (c.freq / width).toFixed(2);
+                html += `
+                    <div class="flex items-center justify-between bg-slate-950 p-2.5 rounded-xl border border-slate-800 text-xs gap-2">
+                        <div class="font-mono text-cyan-300 font-bold shrink-0">
+                            ${c.min} ≤ x &lt; ${c.max}
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <span class="text-[10px] text-slate-400">Freq:</span>
+                            <input type="number" value="${c.freq}" min="0" onchange="updateHistoSimFreq(${idx}, this.value)" oninput="updateHistoSimFreq(${idx}, this.value)" class="w-14 px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-amber-300 font-mono text-xs font-bold text-center">
+                        </div>
+                        <div class="font-mono text-[11px] text-slate-400 shrink-0">
+                            FD: <strong class="text-cyan-400">${fd}</strong>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function updateHistoSimFreq(idx, val) {
+            const num = parseInt(val, 10);
+            if (!isNaN(num) && num >= 0) {
+                currentSimDataset.classes[idx].freq = num;
+                renderHistoSimTableInputs();
+                renderHistoSimWorkspace();
+            }
+        }
+
+        function renderHistoSimWorkspace() {
+            const container = document.getElementById('histo-sim-visual-content');
+            if (!container) return;
+            
+            let totalN = 0;
+            let maxFD = 0;
+            let minX = currentSimDataset.classes[0].min;
+            let maxX = currentSimDataset.classes[currentSimDataset.classes.length - 1].max;
+            
+            currentSimDataset.classes.forEach(c => {
+                totalN += c.freq;
+                const width = c.max - c.min;
+                const fd = c.freq / width;
+                if (fd > maxFD) maxFD = fd;
+            });
+
+            if (maxFD === 0) maxFD = 1;
+            const yMax = Math.ceil(maxFD * 1.25);
+            
+            const svgW = 600;
+            const svgH = 320;
+            const padL = 50;
+            const padR = 30;
+            const padT = 30;
+            const padB = 40;
+            
+            const chartW = svgW - padL - padR;
+            const chartH = svgH - padT - padB;
+            
+            const scaleX = chartW / (maxX - minX);
+            const scaleY = chartH / yMax;
+            
+            let svg = `<svg viewBox="0 0 ${svgW} ${svgH}" class="w-full h-auto bg-slate-950 rounded-xl border border-slate-800">`;
+            
+            for (let yVal = 0; yVal <= yMax; yVal += (yMax > 5 ? 2 : 0.5)) {
+                const py = padT + chartH - (yVal * scaleY);
+                svg += `<line x1="${padL}" y1="${py}" x2="${padL + chartW}" y2="${py}" stroke="#1e293b" stroke-dasharray="2,2"/>`;
+                svg += `<text x="${padL - 8}" y="${py + 3}" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="end">${yVal.toFixed(1)}</text>`;
+            }
+
+            currentSimDataset.classes.forEach((c, idx) => {
+                if (idx === 0) {
+                    const pxMin = padL + (c.min - minX) * scaleX;
+                    svg += `<line x1="${pxMin}" y1="${padT + chartH}" x2="${pxMin}" y2="${padT + chartH + 5}" stroke="#94a3b8" stroke-width="1.5"/>`;
+                    svg += `<text x="${pxMin}" y="${padT + chartH + 18}" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">${c.min}</text>`;
+                }
+                const pxMax = padL + (c.max - minX) * scaleX;
+                svg += `<line x1="${pxMax}" y1="${padT + chartH}" x2="${pxMax}" y2="${padT + chartH + 5}" stroke="#94a3b8" stroke-width="1.5"/>`;
+                svg += `<text x="${pxMax}" y="${padT + chartH + 18}" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">${c.max}</text>`;
+            });
+
+            currentSimDataset.classes.forEach(c => {
+                const width = c.max - c.min;
+                const fd = c.freq / width;
+                
+                const bx = padL + (c.min - minX) * scaleX;
+                const bw = width * scaleX;
+                const bh = fd * scaleY;
+                const by = padT + chartH - bh;
+                
+                svg += `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="#0891b2" fill-opacity="0.4" stroke="#06b6d4" stroke-width="2" rx="2"/>`;
+                if (bw > 25) {
+                    svg += `<text x="${bx + bw/2}" y="${by + bh/2 + 4}" fill="#38bdf8" font-size="11" font-weight="bold" font-family="monospace" text-anchor="middle">Area=${c.freq}</text>`;
+                }
+            });
+
+            svg += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + chartH}" stroke="#cbd5e1" stroke-width="2"/>`;
+            svg += `<line x1="${padL}" y1="${padT + chartH}" x2="${padL + chartW}" y2="${padT + chartH}" stroke="#cbd5e1" stroke-width="2"/>`;
+            
+            svg += `<text x="${padL + chartW/2}" y="${svgH - 5}" fill="#e2e8f0" font-size="11" font-weight="bold" text-anchor="middle">${currentSimDataset.xLabel}</text>`;
+            svg += `<text x="15" y="${padT + chartH/2}" fill="#38bdf8" font-size="11" font-weight="bold" text-anchor="middle" transform="rotate(-90, 15, ${padT + chartH/2})">Frequency Density (FD)</text>`;
+
+            svg += `</svg>`;
+            container.innerHTML = svg;
+
+            document.getElementById('histo-readout-n').innerText = totalN;
+            document.getElementById('histo-readout-maxfd').innerText = maxFD.toFixed(2);
+            document.getElementById('histo-readout-classes').innerText = currentSimDataset.classes.length;
+        }
+
+        function calculateHistoIntervalEstimate() {
+            const minVal = parseFloat(document.getElementById('histo-lookup-min')?.value);
+            const maxVal = parseFloat(document.getElementById('histo-lookup-max')?.value);
+            const resEl = document.getElementById('histo-lookup-res');
+            if (!resEl) return;
+
+            if (isNaN(minVal) || isNaN(maxVal) || minVal >= maxVal) {
+                resEl.className = "text-xs font-mono font-bold text-rose-400 block";
+                resEl.innerText = "Please enter a valid range (From x < To x).";
+                return;
+            }
+
+            let estimatedFreq = 0;
+            currentSimDataset.classes.forEach(c => {
+                const overlapMin = Math.max(minVal, c.min);
+                const overlapMax = Math.min(maxVal, c.max);
+                if (overlapMax > overlapMin) {
+                    const overlapWidth = overlapMax - overlapMin;
+                    const classWidth = c.max - c.min;
+                    const fd = c.freq / classWidth;
+                    estimatedFreq += overlapWidth * fd;
+                }
+            });
+
+            resEl.className = "text-xs font-mono font-bold text-cyan-300 block";
+            resEl.innerText = `Estimated Frequency = ${estimatedFreq.toFixed(1)} ${currentSimDataset.unit} (Bar Area in range [${minVal}, ${maxVal}])`;
+        }
+
+        function switchDrawHistoTask(idx) {
+            currentDrawTaskIdx = idx;
+            const task = drawHistoTasks[idx];
+            
+            document.getElementById('draw-histo-title').innerText = task.title;
+            document.getElementById('draw-histo-desc').innerText = task.desc;
+            
+            for (let i = 0; i < drawHistoTasks.length; i++) {
+                const btn = document.getElementById(`draw-histo-btn-${i}`);
+                if (btn) {
+                    if (i === idx) {
+                        btn.className = "px-3 py-1.5 bg-amber-500 text-slate-950 font-extrabold rounded-lg text-xs shadow transition-all";
+                    } else {
+                        btn.className = "px-3 py-1.5 bg-slate-200 text-slate-700 hover:bg-slate-300 font-bold rounded-lg text-xs transition-all";
+                    }
+                }
+            }
+            
+            const slidersContainer = document.getElementById('draw-histo-sliders-container');
+            if (slidersContainer) {
+                let html = '';
+                task.missingBars.forEach((bar, bIdx) => {
+                    html += `
+                        <div class="flex items-center justify-between gap-3 bg-slate-900 p-2.5 rounded-xl border border-slate-800 text-xs">
+                            <span class="font-mono text-amber-300 font-bold">Bar ${bIdx+1}: ${bar.min}-${bar.max}${task.unit}</span>
+                            <div class="flex items-center gap-3 flex-1 max-w-xs">
+                                <input type="range" min="0" max="8" step="0.1" value="${bar.userFD}" oninput="updateUserHistoBar(${bIdx}, this.value)" class="w-full accent-amber-500 cursor-pointer">
+                                <span class="font-mono font-bold text-cyan-400 w-12 text-right">${parseFloat(bar.userFD).toFixed(1)}</span>
+                            </div>
+                        </div>
+                    `;
+                });
+                slidersContainer.innerHTML = html;
+            }
+
+            renderDrawHistoCanvas();
+        }
+
+        function updateUserHistoBar(barIdx, val) {
+            drawHistoTasks[currentDrawTaskIdx].missingBars[barIdx].userFD = parseFloat(val);
+            renderDrawHistoCanvas();
+        }
+
+        function resetDrawHistoBars() {
+            const task = drawHistoTasks[currentDrawTaskIdx];
+            task.missingBars.forEach(b => b.userFD = 0.5);
+            switchDrawHistoTask(currentDrawTaskIdx);
+        }
+
+        function renderDrawHistoCanvas() {
+            const container = document.getElementById('draw-histo-canvas-container');
+            if (!container) return;
+
+            const task = drawHistoTasks[currentDrawTaskIdx];
+            
+            const svgW = 600;
+            const svgH = 300;
+            const padL = 50;
+            const padR = 30;
+            const padT = 30;
+            const padB = 40;
+            
+            const chartW = svgW - padL - padR;
+            const chartH = svgH - padT - padB;
+            
+            const minX = task.xMin;
+            const maxX = task.xMax;
+            const maxFD = 8;
+            
+            const scaleX = chartW / (maxX - minX);
+            const scaleY = chartH / maxFD;
+            
+            let svg = `<svg viewBox="0 0 ${svgW} ${svgH}" class="w-full h-auto bg-slate-950 rounded-xl border border-slate-800">`;
+
+            for (let yVal = 0; yVal <= maxFD; yVal += 1) {
+                const py = padT + chartH - (yVal * scaleY);
+                svg += `<line x1="${padL}" y1="${py}" x2="${padL + chartW}" y2="${py}" stroke="#1e293b" stroke-dasharray="2,2"/>`;
+                svg += `<text x="${padL - 8}" y="${py + 3}" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="end">${yVal}</text>`;
+            }
+
+            for (let xVal = minX; xVal <= maxX; xVal += 10) {
+                const px = padL + (xVal - minX) * scaleX;
+                svg += `<line x1="${px}" y1="${padT + chartH}" x2="${px}" y2="${padT + chartH + 5}" stroke="#94a3b8" stroke-width="1.5"/>`;
+                svg += `<text x="${px}" y="${padT + chartH + 18}" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">${xVal}</text>`;
+            }
+
+            const cBar = task.completeRow;
+            const cBx = padL + (cBar.min - minX) * scaleX;
+            const cBw = (cBar.max - cBar.min) * scaleX;
+            const cBh = cBar.fd * scaleY;
+            const cBy = padT + chartH - cBh;
+            
+            svg += `<rect x="${cBx}" y="${cBy}" width="${cBw}" height="${cBh}" fill="#0891b2" fill-opacity="0.6" stroke="#06b6d4" stroke-width="2"/>`;
+            svg += `<text x="${cBx + cBw/2}" y="${cBy - 6}" fill="#38bdf8" font-size="10" font-weight="bold" font-family="monospace" text-anchor="middle">Given Bar (FD=${cBar.fd})</text>`;
+
+            task.missingBars.forEach((mBar) => {
+                const bx = padL + (mBar.min - minX) * scaleX;
+                const bw = (mBar.max - mBar.min) * scaleX;
+                const bh = mBar.userFD * scaleY;
+                const by = padT + chartH - bh;
+                
+                svg += `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="#f59e0b" fill-opacity="0.5" stroke="#f59e0b" stroke-width="2"/>`;
+            });
+
+            svg += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + chartH}" stroke="#cbd5e1" stroke-width="2"/>`;
+            svg += `<line x1="${padL}" y1="${padT + chartH}" x2="${padL + chartW}" y2="${padT + chartH}" stroke="#cbd5e1" stroke-width="2"/>`;
+
+            svg += `<text x="${padL + chartW/2}" y="${svgH - 5}" fill="#e2e8f0" font-size="10" font-weight="bold" text-anchor="middle">Interval (${task.unit})</text>`;
+            svg += `<text x="15" y="${padT + chartH/2}" fill="#38bdf8" font-size="10" font-weight="bold" text-anchor="middle" transform="rotate(-90, 15, ${padT + chartH/2})">FD</text>`;
+
+            svg += `</svg>`;
+            container.innerHTML = svg;
+        }
+
+        function markDrawHistoTask() {
+            const task = drawHistoTasks[currentDrawTaskIdx];
+            let correctCount = 0;
+            let feedbackStr = '';
+
+            task.missingBars.forEach((bar, idx) => {
+                const diff = Math.abs(bar.userFD - bar.targetFD);
+                if (diff <= 0.15) {
+                    correctCount++;
+                    feedbackStr += `<p class="text-cyan-300">✓ Bar ${idx+1} (${bar.min}-${bar.max}): Accurate height (FD=${bar.targetFD})</p>`;
+                } else {
+                    feedbackStr += `<p class="text-rose-300">✗ Bar ${idx+1} (${bar.min}-${bar.max}): Set to FD=${bar.userFD.toFixed(1)}, Target = ${bar.targetFD}</p>`;
+                }
+            });
+
+            const summaryEl = document.getElementById('draw-histo-marking-summary');
+            if (!summaryEl) return;
+
+            if (correctCount === task.missingBars.length) {
+                summaryEl.className = "p-4 rounded-xl bg-cyan-950 border border-cyan-500 text-center space-y-2";
+                summaryEl.innerHTML = `
+                    <p class="text-xs text-cyan-400 font-bold uppercase tracking-wider">Status</p>
+                    <p class="text-lg font-black text-cyan-300">Full Marks (3/3 Marks)</p>
+                    <div class="text-[11px] space-y-1 text-left mt-2">${feedbackStr}</div>
+                `;
+                showToast("Histogram Complete!", "3 Marks awarded!");
+                updateProgressTracker("draw_task_" + currentDrawTaskIdx);
+            } else {
+                summaryEl.className = "p-4 rounded-xl bg-amber-950 border border-amber-500 text-center space-y-2";
+                summaryEl.innerHTML = `
+                    <p class="text-xs text-amber-400 font-bold uppercase tracking-wider">Status</p>
+                    <p class="text-lg font-black text-amber-300">${correctCount} / ${task.missingBars.length} Bars Correct</p>
+                    <div class="text-[11px] space-y-1 text-left mt-2">${feedbackStr}</div>
+                `;
+                showToast("Partial Accuracy", "Adjust heights to match FD = Freq ÷ Width.");
+            }
+        }
+
+        function calcQuickFD() {
+            const freq = parseFloat(document.getElementById('quick-fd-freq')?.value);
+            const minVal = parseFloat(document.getElementById('quick-fd-min')?.value);
+            const maxVal = parseFloat(document.getElementById('quick-fd-max')?.value);
+            const out = document.getElementById('quick-fd-out');
+            if (!out) return;
+
+            if (isNaN(freq) || isNaN(minVal) || isNaN(maxVal) || maxVal <= minVal) {
+                out.innerHTML = `<span class="text-rose-400 font-bold">Please enter valid values (Max > Min).</span>`;
+                return;
+            }
+
+            const width = maxVal - minVal;
+            const fd = freq / width;
+            const area = fd * width;
+
+            out.innerHTML = `
+                <span>Width: <strong class="text-white">${width}</strong></span>
+                <span>FD (Height): <strong class="text-cyan-400">${fd.toFixed(2)}</strong></span>
+                <span>Bar Area: <strong class="text-amber-400">${area.toFixed(1)} units²</strong></span>
+            `;
+        }
+
+        function renderConceptQuestions() {
+            const grid = document.getElementById('concept-questions-grid');
+            if (!grid) return;
+
+            let html = '';
+            conceptQuestions.forEach((cq) => {
+                html += `
+                    <div class="bg-slate-900 text-white p-5 rounded-2xl border border-slate-800 space-y-3 flex flex-col justify-between">
+                        <div class="space-y-2">
+                            <span class="text-xs font-bold text-indigo-400 uppercase tracking-wider">${cq.title}</span>
+                            <p class="text-xs text-slate-300 leading-relaxed font-semibold">"${cq.statement}"</p>
+                        </div>
+                        <div class="space-y-2 pt-2">
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="checkConceptAnswer('${cq.id}', true)" class="py-2 bg-slate-800 hover:bg-slate-700 text-emerald-400 font-bold rounded-xl text-xs border border-slate-700 transition-all">True</button>
+                                <button onclick="checkConceptAnswer('${cq.id}', false)" class="py-2 bg-slate-800 hover:bg-slate-700 text-rose-400 font-bold rounded-xl text-xs border border-slate-700 transition-all">False</button>
+                            </div>
+                            <div id="fb-${cq.id}" class="hidden p-3 rounded-xl text-xs font-mono leading-relaxed"></div>
+                        </div>
+                    </div>
+                `;
+            });
+            grid.innerHTML = html;
+        }
+
+        function checkConceptAnswer(qId, userChoice) {
+            const cq = conceptQuestions.find(item => item.id === qId);
+            if (!cq) return;
+            const fb = document.getElementById(`fb-${qId}`);
+            if (!fb) return;
+
+            if (userChoice === cq.correctIsTrue) {
+                fb.className = "p-3 rounded-xl bg-cyan-950 border border-cyan-500 text-cyan-200 text-xs font-mono block";
+                fb.innerHTML = `<i class="fa-solid fa-circle-check text-cyan-400 mr-1"></i> ${cq.explanation}`;
+                showToast("Correct!", "1 Mark awarded.");
+                updateProgressTracker("cq_" + qId);
+            } else {
+                fb.className = "p-3 rounded-xl bg-rose-950 border border-rose-500 text-rose-200 text-xs font-mono block";
+                fb.innerHTML = `<i class="fa-solid fa-circle-xmark text-rose-400 mr-1"></i> Incorrect. ${cq.explanation}`;
+                showToast("Incorrect", "Review the key rules above.");
+            }
+        }
+
+        function renderProgressQuestions() {
+            const grid = document.getElementById('progress-questions-grid');
+            if (!grid) return;
+            let html = '';
+            progressQuestions.forEach(q => {
+                html += `
+                    <div class="bg-slate-900 text-white p-5 rounded-2xl border border-slate-800 space-y-3 flex flex-col justify-between">
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                                <span class="text-xs font-bold text-cyan-400 uppercase tracking-wider">${q.title}</span>
+                                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-slate-400 font-mono">1 Mark</span>
+                            </div>
+                            ${q.svg ? q.svg : ''}
+                            <p class="text-xs text-slate-300 leading-relaxed">${q.prompt}</p>
+                        </div>
+                        <div class="space-y-3 pt-2">
+                            <div class="flex items-center gap-2">
+                                <input type="text" id="ans-${q.id}" placeholder="Enter answer..." class="w-full px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-white font-mono text-xs font-bold focus:outline-none focus:border-cyan-400">
+                                <button onclick="checkCalculatedQuestion('${q.id}')" class="px-4 py-1.5 bg-cyan-600 hover:bg-cyan-500 text-white font-bold rounded-lg text-xs transition-all shrink-0">Submit</button>
+                            </div>
+                            <div id="fb-${q.id}" class="hidden p-3 rounded-xl text-xs font-mono leading-relaxed"></div>
+                        </div>
+                    </div>
+                `;
+            });
+            grid.innerHTML = html;
+        }
+
+        function checkCalculatedQuestion(id) {
+            const q = progressQuestions.find(item => item.id === id);
+            if (!q) return;
+            const inputVal = document.getElementById(`ans-${id}`)?.value;
+            const num = parseMathInput(inputVal);
+            const fb = document.getElementById(`fb-${id}`);
+            if (!fb) return;
+
+            if (!isNaN(num) && Math.abs(num - q.targetVal) <= 0.1) {
+                fb.className = "p-3 rounded-xl bg-cyan-950 border border-cyan-500 text-cyan-200 text-xs font-mono block";
+                fb.innerHTML = `<i class="fa-solid fa-circle-check text-cyan-400 mr-1"></i> <strong>Correct! (${q.targetVal} ${q.unit})</strong> ${q.explanation}`;
+                showToast("Correct Answer!", "1 Mark awarded.");
+                updateProgressTracker("prog_" + id);
+            } else {
+                fb.className = "p-3 rounded-xl bg-rose-950 border border-rose-500 text-rose-200 text-xs font-mono block";
+                fb.innerHTML = `<i class="fa-solid fa-circle-xmark text-rose-400 mr-1"></i> <strong>Incorrect.</strong> ${q.explanation}`;
+                showToast("Incorrect Answer", "Check calculation step.");
+            }
+        }
+
+        function parseMathInput(str) {
+            if (!str) return NaN;
+            let cleaned = String(str).replace(/[£$%,°\s]/g, '').trim();
+            if (cleaned.includes('=')) {
+                cleaned = cleaned.split('=').pop().trim();
+            }
+            if (cleaned.includes('/')) {
+                const parts = cleaned.split('/');
+                if (parts.length === 2) {
+                    const num = parseFloat(parts[0]);
+                    const den = parseFloat(parts[1]);
+                    if (!isNaN(num) && !isNaN(den) && den !== 0) return num / den;
+                }
+            }
+            return parseFloat(cleaned);
+        }
+
+        // --- RENDER ALL MATRIX CHALLENGES IN GRID ---
+        function renderMatrixChallengesGrid() {
+            const grid = document.getElementById('matrix-challenges-grid');
+            if (!grid) return;
+
+            let html = '';
+            matrixChallenges.forEach((mc) => {
+                html += `
+                    <div class="bg-slate-900 text-white p-5 rounded-2xl border-2 border-purple-500/40 shadow-xl space-y-4 flex flex-col justify-between">
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                                <span class="text-xs font-extrabold text-purple-300 uppercase tracking-wider">${mc.title}</span>
+                                <span class="px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 text-[10px] font-bold border border-purple-500/30">3 Marks</span>
+                            </div>
+                            ${mc.svg ? mc.svg : ''}
+                            <p class="text-xs text-slate-300 leading-relaxed">${mc.desc}</p>
+                        </div>
+
+                        <div class="space-y-3 pt-2">
+                            <div class="flex items-center gap-2">
+                                <input type="text" id="matrix-ans-${mc.id}" placeholder="Enter answer..." class="w-full px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-xl text-white font-mono text-xs font-bold focus:outline-none focus:border-purple-400">
+                                <button onclick="markMatrixTask('${mc.id}')" class="px-4 py-1.5 bg-purple-600 hover:bg-purple-500 text-white font-extrabold rounded-xl text-xs transition-all shrink-0">Submit</button>
+                            </div>
+                            <div id="matrix-fb-${mc.id}" class="hidden p-3 rounded-xl text-xs font-mono leading-relaxed"></div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            grid.innerHTML = html;
+        }
+
+        function markMatrixTask(id) {
+            const mc = matrixChallenges.find(item => item.id === id);
+            if (!mc) return;
+            const inputVal = document.getElementById(`matrix-ans-${id}`)?.value;
+            const num = parseMathInput(inputVal);
+            const fb = document.getElementById(`matrix-fb-${id}`);
+            if (!fb) return;
+
+            if (!isNaN(num) && Math.abs(num - mc.targetVal) <= 0.5) {
+                fb.className = "p-3.5 rounded-xl bg-purple-950 border border-purple-500 text-purple-200 text-xs font-mono block";
+                fb.innerHTML = `<i class="fa-solid fa-circle-check text-purple-400 mr-1"></i> <strong>Correct! (${mc.targetVal} ${mc.unit})</strong> ${mc.explanation}`;
+                showToast("Challenge Mastered!", "3 Marks awarded.");
+                updateProgressTracker("matrix_" + id);
+            } else {
+                fb.className = "p-3.5 rounded-xl bg-rose-950 border border-rose-500 text-rose-200 text-xs font-mono block";
+                fb.innerHTML = `<i class="fa-solid fa-circle-xmark text-rose-400 mr-1"></i> <strong>Incorrect.</strong> ${mc.explanation}`;
+                showToast("Incorrect", "Review the step-by-step working.");
+            }
+        }
+
+        function showToast(title, msg) {
+            const toast = document.getElementById('notification-toast');
+            const titleEl = document.getElementById('toast-title');
+            const msgEl = document.getElementById('toast-message');
+            if (!toast || !titleEl || !msgEl) return;
+
+            titleEl.innerText = title;
+            msgEl.innerText = msg;
+
+            toast.classList.remove('translate-x-full', 'opacity-0');
+            toast.classList.add('translate-x-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-x-0', 'opacity-100');
+                toast.classList.add('translate-x-full', 'opacity-0');
+            }, 3000);
+        }
+
+        function updateProgressTracker(taskId) {
+            if (!completedTasks.has(taskId)) {
+                completedTasks.add(taskId);
+                totalStars += 1;
+
+                const countEl = document.getElementById('progress-score');
+                const fillEl = document.getElementById('progress-bar-fill');
+                const starsEl = document.getElementById('stars-count');
+
+                const totalTasks = 16;
+                const count = Math.min(completedTasks.size, totalTasks);
+                const pct = Math.min((count / totalTasks) * 100, 100);
+
+                if (countEl) countEl.innerText = `${count} / ${totalTasks} Completed`;
+                if (fillEl) fillEl.style.width = `${pct}%`;
+                if (starsEl) starsEl.innerText = totalStars;
+            }
+        }
+
+        // Attach functions to global window object
+        window.loadHistoSimPreset = loadHistoSimPreset;
+        window.renderHistoSimTableInputs = renderHistoSimTableInputs;
+        window.updateHistoSimFreq = updateHistoSimFreq;
+        window.renderHistoSimWorkspace = renderHistoSimWorkspace;
+        window.calculateHistoIntervalEstimate = calculateHistoIntervalEstimate;
+        window.switchDrawHistoTask = switchDrawHistoTask;
+        window.updateUserHistoBar = updateUserHistoBar;
+        window.renderDrawHistoCanvas = renderDrawHistoCanvas;
+        window.resetDrawHistoBars = resetDrawHistoBars;
+        window.markDrawHistoTask = markDrawHistoTask;
+        window.calcQuickFD = calcQuickFD;
+        window.renderConceptQuestions = renderConceptQuestions;
+        window.checkConceptAnswer = checkConceptAnswer;
+        window.renderProgressQuestions = renderProgressQuestions;
+        window.checkCalculatedQuestion = checkCalculatedQuestion;
+        window.renderMatrixChallengesGrid = renderMatrixChallengesGrid;
+        window.markMatrixTask = markMatrixTask;
+        window.parseMathInput = parseMathInput;
+        window.showToast = showToast;
+        window.updateProgressTracker = updateProgressTracker;
+
+        // Initialize Page on Load
+        window.onload = function () {
+            renderHistoSimTableInputs();
+            renderHistoSimWorkspace();
+            switchDrawHistoTask(0);
+            calcQuickFD();
+            renderConceptQuestions();
+            renderProgressQuestions();
+            renderMatrixChallengesGrid();
+        };
+    </script>
+</body>
+</html>
